@@ -39,9 +39,6 @@ update_user:
       selector:
         text:
           type: password
-    plates:
-      selector:
-        text:
     schedules:
       selector:
         text:
@@ -60,20 +57,6 @@ delete_user:
         config_entry:
           integration: akuvox_a08s
 add_plate:
-  fields:
-    user_id:
-      required: true
-      selector:
-        text:
-    plate:
-      required: true
-      selector:
-        text:
-    config_entry_id:
-      selector:
-        config_entry:
-          integration: akuvox_a08s
-remove_plate:
   fields:
     user_id:
       required: true

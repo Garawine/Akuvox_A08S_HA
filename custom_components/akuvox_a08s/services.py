@@ -16,7 +16,7 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 
@@ -112,6 +112,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 schedules=data.get("schedules") or [SCHEDULE_ALWAYS],
             ),
         )
+        if data.get("plates"):
+            settings = _runtime(hass, call).settings
+            await settings.remember_plates(user_id, data["plates"])
         return {"user_id": user_id} if call.return_response else None
 
     async def update_user(call: ServiceCall) -> None:
@@ -123,33 +126,21 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 name=data.get("name"),
                 pin=data.get("pin"),
                 card=data.get("card"),
-                plates=data.get("plates") or None,
                 schedules=data.get("schedules") or None,
             ),
         )
 
-    async def edit_plate(call: ServiceCall, *, add: bool) -> None:
-        user_id, plate = call.data["user_id"], call.data["plate"]
-
-        async def work(runtime: AkuvoxRuntime) -> None:
-            user = next(
-                (u for u in await runtime.client.users() if u.user_id == user_id), None
-            )
-            plates = [normalize_plate(p) for p in user.plates] if user else []
-            plates = [p for p in plates if p != plate] + ([plate] if add else [])
-            if len(plates) > 5:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN, translation_key="too_many_plates"
-                )
-            await runtime.client.update_user(user_id, plates=plates)
-
-        await change(call, work)
-
     async def add_plate(call: ServiceCall) -> None:
-        await edit_plate(call, add=True)
-
-    async def remove_plate(call: ServiceCall) -> None:
-        await edit_plate(call, add=False)
+        user_id, plate = call.data["user_id"], call.data["plate"]
+        settings = _runtime(hass, call).settings
+        await settings.async_refresh()
+        user = next((u for u in settings.data.users if u.user_id == user_id), None)
+        if user and len(user.plates) >= 5:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="too_many_plates"
+            )
+        await run(call, lambda r: r.client.add_plate(user_id, plate))
+        await settings.remember_plates(user_id, [plate])
 
     async def delete_user(call: ServiceCall) -> None:
         await change(call, lambda r: r.client.delete_user(call.data["user_id"]))
@@ -200,14 +191,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
         }
 
     async def get_users(call: ServiceCall) -> ServiceResponse:
-        users = await run(call, lambda r: r.client.users())
-        return {"users": [asdict(u) for u in users]}
+        settings = _runtime(hass, call).settings
+        await settings.async_refresh()
+        if not settings.last_update_success:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(settings.last_exception)},
+            )
+        return {"users": [asdict(u) for u in settings.data.users]}
 
     user_id = {vol.Required("user_id"): cv.string}
     credentials = {
         vol.Optional("pin"): _optional(_pin),
         vol.Optional("card"): _optional(cv.string),
-        vol.Optional("plates"): PLATES,
         vol.Optional("schedules"): _codes,
     }
     admin: dict[str, tuple[Callable, dict]] = {
@@ -217,7 +214,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
         ),
         "delete_user": (delete_user, user_id),
         "add_plate": (add_plate, {**user_id, vol.Required("plate"): _plate}),
-        "remove_plate": (remove_plate, {**user_id, vol.Required("plate"): _plate}),
         "add_schedule": (
             add_schedule,
             {
@@ -245,7 +241,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "add_user",
         add_user,
-        vol.Schema({**ENTRY, vol.Required("name"): NAME, **credentials}),
+        vol.Schema(
+            {
+                **ENTRY,
+                vol.Required("name"): NAME,
+                **credentials,
+                vol.Optional("plates"): PLATES,
+            }
+        ),
         SupportsResponse.OPTIONAL,
     )
     async_register_admin_service(

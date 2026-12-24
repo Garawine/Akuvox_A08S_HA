@@ -212,6 +212,9 @@
     "cloud_managed": {
       "message": "Managed by the cloud or by the factory: it cannot be changed here ({error})"
     },
+    "rejected": {
+      "message": "The A08S did not accept the change: the PIN, card, plate or name may already be in use ({error})"
+    },
     "not_found": {
       "message": "Not found on the A08S: {error}"
     },
@@ -291,10 +294,6 @@
           "name": "Card code",
           "description": "Code as read by the A08S"
         },
-        "plates": {
-          "name": "Plates",
-          "description": "Up to 5, comma separated"
-        },
         "schedules": {
           "name": "Schedules",
           "description": "Codes, comma separated; 1001 = always, 1002 = never"
@@ -321,25 +320,7 @@
     },
     "add_plate": {
       "name": "Add plate",
-      "description": "Add a plate to a user",
-      "fields": {
-        "user_id": {
-          "name": "User ID",
-          "description": "ID shown in the user list"
-        },
-        "plate": {
-          "name": "Plate",
-          "description": "Spaces and dashes are ignored"
-        },
-        "config_entry_id": {
-          "name": "Device",
-          "description": "Only needed with more than one A08S"
-        }
-      }
-    },
-    "remove_plate": {
-      "name": "Remove plate",
-      "description": "Remove a plate from a user",
+      "description": "Add a plate to a user. Removing it takes the A08S web page",
       "fields": {
         "user_id": {
           "name": "User ID",

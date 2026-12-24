@@ -100,9 +100,6 @@
     "add_plate": {
       "service": "mdi:car"
     },
-    "remove_plate": {
-      "service": "mdi:car-off"
-    },
     "add_schedule": {
       "service": "mdi:calendar-plus"
     },

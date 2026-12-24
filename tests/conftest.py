@@ -26,6 +26,7 @@ class FakeA08S:
         self.input_a = 0
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.next_id = 10
+        self.hidden: dict[str, list[str]] = {}
         self.users = [
             self.user("1", "1", "Anna", PrivatePIN="99887766"),
             self.user("2", "2", "Cloudy", Source="Cloud", SourceType="2"),
@@ -113,7 +114,8 @@ class FakeA08S:
         path = request.path.removeprefix("/api").strip("/")
         page = int(request.query.get("page", 1))
         if request.method == "POST":
-            return self.reply(self.post(path, await request.json()))
+            code = self.post(path, await request.json())
+            return self.reply(None, code, "OK" if code >= 0 else "Failed")
         if path == "user/get":
             return self.reply(
                 {"num": len(self.users), "item": self.users[(page - 1) * 2 : page * 2]}
@@ -147,18 +149,26 @@ class FakeA08S:
             {"retcode": code, "action": "", "message": message, "data": data or {}}
         )
 
-    def post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+    def post(self, path: str, body: dict[str, Any]) -> int:
         self.calls.append((path, copy.deepcopy(body)))
         data, action = body.get("data", {}), body["action"]
         if path == "user/set":
             for item in data["item"]:
-                if action == "add":
-                    self.next_id += 1
-                    self.users.append({**self.user(str(self.next_id), "", ""), **item})
-                elif action == "set":
-                    next(u for u in self.users if u["ID"] == item["ID"]).update(item)
-                else:
+                if action == "del":
                     self.users = [u for u in self.users if u["ID"] != item["ID"]]
+                    self.hidden.pop(item["ID"], None)
+                    continue
+                codes = [p["Code"] for p in item.pop("LicensePlate", [])]
+                if action == "add":
+                    if any(c in used for c in codes for used in self.hidden.values()):
+                        return -1
+                    self.next_id += 1
+                    item["ID"] = str(self.next_id)
+                    self.users.append({**self.user(item["ID"], "", ""), **item})
+                else:
+                    next(u for u in self.users if u["ID"] == item["ID"]).update(item)
+                self.hidden.setdefault(item["ID"], []).extend(codes)
+            return len(data["item"])
         elif path == "config/set":
             self.config.update(data)
         elif path == "relay/trig":
@@ -169,13 +179,12 @@ class FakeA08S:
                 (
                     u["Name"]
                     for u in self.users
-                    for p in u["LicensePlate"]
-                    if p["Code"] == plate
+                    if plate in self.hidden.get(u["ID"], [])
                 ),
                 None,
             )
             self.access(owner or "Visitor", "License Plate", bool(owner), plate)
-        return {}
+        return 0
 
 
 @pytest.fixture(autouse=True)

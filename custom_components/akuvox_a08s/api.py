@@ -31,6 +31,10 @@ class AkuvoxUnsupported(AkuvoxError):
     """The firmware does not know this command."""
 
 
+class AkuvoxRejected(AkuvoxError):
+    """The device did not accept a change, e.g. a duplicate PIN or plate."""
+
+
 def normalize_plate(plate: Any) -> str:
     """Return a plate as the device should compare it: AB123CD."""
     return re.sub(r"[^A-Z0-9]", "", str(plate).upper())
@@ -271,10 +275,14 @@ class AkuvoxClient:
             raise AkuvoxError(f"{where}: invalid reply") from err
         if not isinstance(reply, dict):
             raise AkuvoxError(f"{where}: invalid reply")
-        if reply.get("retcode") != 0:
+        code = reply.get("retcode")
+        # Reads answer 0, changes answer how many items they touched.
+        if not isinstance(code, int) or code < 0:
             message = str(reply.get("message") or "error")
             if re.search(r"(?i)unsupported|no han", message):
                 raise AkuvoxUnsupported(f"{where}: {message}")
+            if method == "POST" and path.endswith("/set"):
+                raise AkuvoxRejected(f"{where}: {message}")
             raise AkuvoxError(f"{where}: {message}")
         data = reply.get("data")
         return data if isinstance(data, dict) else {}
@@ -455,25 +463,36 @@ class AkuvoxClient:
         name: str | None = None,
         pin: str | None = None,
         card: str | None = None,
-        plates: list[str] | None = None,
         schedules: list[str] | None = None,
     ) -> None:
-        """Change only the given fields."""
+        """Change only the given fields. Plates left out are kept."""
         item = dict(await self._local_user(user_id))
         item.pop("QrCodeUrl", None)
+        item.pop("LicensePlate", None)
         if name:
             item["Name"] = name
         if pin is not None:
             item["PrivatePIN"] = pin
         if card is not None:
             item["CardCode"] = card
-        if plates is not None:
-            item["LicensePlate"] = _plates(plates)
         item.update(
             _schedule_fields(schedules)
             if schedules is not None
             else {"Schedule-Relay": item.get("ScheduleRelay", "")}
         )
+        await self._change("user", "set", item)
+
+    async def add_plate(self, user_id: str, plate: str) -> None:
+        """Add a plate. The device merges it with the existing ones.
+
+        Seen on firmware 108.30.11.61: a plate written through the API is stored
+        (its duplicate is refused) but user/get does not list it, and no request
+        removes a single plate. Deleting the user frees them all.
+        """
+        item = dict(await self._local_user(user_id))
+        item.pop("QrCodeUrl", None)
+        item["Schedule-Relay"] = item.get("ScheduleRelay", "")
+        item["LicensePlate"] = _plates([plate])
         await self._change("user", "set", item)
 
     async def delete_user(self, user_id: str) -> None:

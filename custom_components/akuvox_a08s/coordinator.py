@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -20,6 +21,7 @@ from .api import (
     AkuvoxAuthError,
     AkuvoxClient,
     AkuvoxError,
+    AkuvoxRejected,
     AkuvoxUnsupported,
     CloudManaged,
     DeviceInfo,
@@ -80,6 +82,7 @@ def translate(err: AkuvoxError) -> HomeAssistantError:
     """Turn an API error into a message for the user."""
     key = {
         AkuvoxAuthError: "refused",
+        AkuvoxRejected: "rejected",
         AkuvoxUnsupported: "unsupported",
         CloudManaged: "cloud_managed",
         NotFound: "not_found",
@@ -89,6 +92,11 @@ def translate(err: AkuvoxError) -> HomeAssistantError:
         translation_key=key,
         translation_placeholders={"error": str(err)},
     )
+
+
+def plate_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, list[str]]]:
+    """Plates added through the API, by internal user ID: the device hides them."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}")
 
 
 def access_attributes(access: Access) -> dict[str, Any]:
@@ -208,6 +216,35 @@ class SettingsCoordinator(DataUpdateCoordinator[SettingsData]):
             update_interval=timedelta(seconds=SETTINGS_INTERVAL),
         )
         self.client = client
+        self._store = plate_store(hass, entry.entry_id)
+        self._plates: dict[str, list[str]] = {}
+
+    async def _async_setup(self) -> None:
+        self._plates = await self._store.async_load() or {}
+
+    async def remember_plates(self, user_id: str, plates: list[str]) -> None:
+        """Keep the plates just written to this user, then read again."""
+        await self.async_refresh()
+        for user in self.data.users if self.last_update_success else []:
+            if user.user_id == user_id and user.local:
+                known = self._plates.setdefault(user.id, [])
+                known += [p for p in plates if p not in user.plates]
+                await self._store.async_save(self._plates)
+                self.async_set_updated_data(
+                    replace(self.data, users=self._with_plates(self.data.users))
+                )
+                return
+
+    def _with_plates(self, users: list[User]) -> list[User]:
+        """Complete the plates the device does not list."""
+        return [
+            replace(
+                user, plates=list(dict.fromkeys(user.plates + self._plates[user.id]))
+            )
+            if user.id in self._plates
+            else user
+            for user in users
+        ]
 
     async def _async_update_data(self) -> SettingsData:
         try:
@@ -216,7 +253,7 @@ class SettingsCoordinator(DataUpdateCoordinator[SettingsData]):
             data = SettingsData(
                 info=info,
                 booted=self._boot_time(uptime),
-                users=await self.client.users(),
+                users=await self._users(),
                 schedules=await self.client.schedules(),
                 config=await self.client.config(),
             )
@@ -227,6 +264,15 @@ class SettingsCoordinator(DataUpdateCoordinator[SettingsData]):
         except AkuvoxError as err:
             raise UpdateFailed(str(err)) from err
         return data
+
+    async def _users(self) -> list[User]:
+        users = await self.client.users()
+        gone = self._plates.keys() - {u.id for u in users}
+        if gone:
+            for user_id in gone:
+                del self._plates[user_id]
+            await self._store.async_save(self._plates)
+        return self._with_plates(users)
 
     def _boot_time(self, uptime: int) -> datetime:
         """Keep the previous value unless it moved, to avoid jitter."""

@@ -6,7 +6,7 @@ Integrazione locale per il terminale di controllo accessi Akuvox A08S. Parla dir
 
 - **Porta**: ogni relè è una serratura. Sbloccarla apre per il tempo impostato, poi si richiude da sola.
 - **Accessi**: ogni PIN, tessera, NFC, Bluetooth, QR code o targa, consentito o rifiutato, genera un evento con nome, metodo e orario.
-- **Utenti e fasce orarie**: elenco, aggiunta, modifica ed eliminazione, comprese le targhe (fino a 5 per utente).
+- **Utenti e fasce orarie**: elenco, aggiunta, modifica ed eliminazione, e aggiunta di targhe (fino a 5 per utente).
 - **Impostazioni**: tastierino, Bluetooth, NFC, tessere, QR code, antimanomissione, luce di stato, tempo di apertura.
 - **Targhe**: verifica di una targa come farebbe una telecamera di lettura targhe.
 - **Diagnostica**: ingressi, connessione, ultimo avvio, gestione cloud, riavvio.
@@ -27,7 +27,7 @@ Richiede Home Assistant 2026.3 o successivo.
 | Azione | A cosa serve |
 |---|---|
 | `akuvox_a08s.add_user` / `update_user` / `delete_user` | Gestione utenti |
-| `akuvox_a08s.add_plate` / `remove_plate` | Targhe di un utente |
+| `akuvox_a08s.add_plate` | Aggiunge una targa a un utente |
 | `akuvox_a08s.add_schedule` / `delete_schedule` | Fasce orarie |
 | `akuvox_a08s.check_plate` | Verifica una targa: se è autorizzata, **apre** |
 | `akuvox_a08s.set_config` | Cambia un'impostazione di porte, lettori o luci |
@@ -58,6 +58,8 @@ Di norma l'integrazione legge l'A08S ogni 3 secondi. Dalle opzioni si possono at
 ## Limiti
 
 - Gli utenti gestiti dal cloud Akuvox si vedono ma non si modificano da qui.
+- Le targhe si aggiungono ma non si tolgono via API: per toglierne una serve la pagina web dell'A08S (oppure eliminare l'utente).
+- L'A08S non elenca le targhe aggiunte via API. L'integrazione ricorda quelle che ha aggiunto lei; se poi ne togli una dalla pagina web, qui resta visibile finché esiste l'utente.
 - L'associazione Bluetooth/NFC del telefono si fa dall'app Akuvox.
 - L'allarme antimanomissione arriva solo con le notifiche immediate, come evento `akuvox_a08s_tamper`.
 - Provata su A08S con firmware 108.30.11.61.

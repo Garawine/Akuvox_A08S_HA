@@ -23,6 +23,7 @@ from .coordinator import (
     AkuvoxRuntime,
     LiveCoordinator,
     SettingsCoordinator,
+    plate_store,
 )
 from .push import async_start_push
 from .services import async_setup_services
@@ -80,3 +81,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AkuvoxConfigEntry) -> bo
 async def async_unload_entry(hass: HomeAssistant, entry: AkuvoxConfigEntry) -> bool:
     """Unload one device."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: AkuvoxConfigEntry) -> None:
+    """Forget the stored plates."""
+    await plate_store(hass, entry.entry_id).async_remove()

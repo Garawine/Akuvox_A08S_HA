@@ -212,6 +212,9 @@
     "cloud_managed": {
       "message": "Elemento gestito dal cloud o di fabbrica: non si può modificare da qui ({error})"
     },
+    "rejected": {
+      "message": "L'A08S non ha accettato la modifica: forse PIN, tessera, targa o nome sono già in uso ({error})"
+    },
     "not_found": {
       "message": "Non trovato sull'A08S: {error}"
     },
@@ -291,10 +294,6 @@
           "name": "Codice tessera",
           "description": "Codice letto dall'A08S"
         },
-        "plates": {
-          "name": "Targhe",
-          "description": "Fino a 5, separate da virgola"
-        },
         "schedules": {
           "name": "Fasce orarie",
           "description": "Codici separati da virgola; 1001 = sempre, 1002 = mai"
@@ -321,25 +320,7 @@
     },
     "add_plate": {
       "name": "Aggiungi targa",
-      "description": "Aggiunge una targa a un utente",
-      "fields": {
-        "user_id": {
-          "name": "ID utente",
-          "description": "ID mostrato nell'elenco utenti"
-        },
-        "plate": {
-          "name": "Targa",
-          "description": "Spazi e trattini vengono ignorati"
-        },
-        "config_entry_id": {
-          "name": "Dispositivo",
-          "description": "Serve solo se hai più di un A08S"
-        }
-      }
-    },
-    "remove_plate": {
-      "name": "Togli targa",
-      "description": "Toglie una targa a un utente",
+      "description": "Aggiunge una targa a un utente. Per toglierla serve la pagina web dell'A08S",
       "fields": {
         "user_id": {
           "name": "ID utente",

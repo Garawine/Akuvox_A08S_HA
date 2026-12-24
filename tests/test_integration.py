@@ -122,16 +122,24 @@ async def test_user_lifecycle(hass, device, entry):
     uid = made["user_id"]
     assert uid == "3"
     raw = device.users[-1]
-    assert raw["LicensePlate"] == [{"Code": "AB123CD", "LongTermEnable": "1"}]
+    assert device.hidden[raw["ID"]] == ["AB123CD"]
     assert raw["ScheduleRelay"] == "1001-1,3-1"
     assert state(hass, "sensor", "users").state == "3"
     await call(hass, "add_plate", user_id=uid, plate="ZZ999ZZ")
     await call(hass, "update_user", user_id=uid, name="Test 2", pin="4321")
-    await call(hass, "remove_plate", user_id=uid, plate="AB123CD")
     raw = device.users[-1]
     assert (raw["Name"], raw["PrivatePIN"]) == ("Test 2", "4321")
-    assert [p["Code"] for p in raw["LicensePlate"]] == ["ZZ999ZZ"]
     assert raw["ScheduleRelay"] == "1001-1,3-1"
+    assert device.hidden[raw["ID"]] == ["AB123CD", "ZZ999ZZ"]
+    # The device does not list these plates, the integration remembers them
+    assert "LicensePlate" not in device.calls[-1][1]["data"]["item"][0]
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    users = (await call(hass, "get_users", True))["users"]
+    assert users[-1]["plates"] == ["AB123CD", "ZZ999ZZ"]
+    with pytest.raises(HomeAssistantError) as err:
+        await call(hass, "add_user", name="Twin", plates="AB123CD")
+    assert err.value.translation_key == "rejected"
     await call(hass, "check_plate", plate="zz 999 zz")
     await refresh(hass, entry)
     last = state(hass, "sensor", "last_access")
