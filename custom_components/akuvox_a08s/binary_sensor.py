@@ -10,6 +10,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import KEY_INPUT
 from .coordinator import AkuvoxConfigEntry
 from .entity import LiveEntity, SettingsEntity
 
@@ -42,10 +43,26 @@ class AkuvoxInput(LiveEntity, BinarySensorEntity):
         self._letter = letter
         self._attr_translation_placeholders = {"letter": letter}
 
+    def _setting(self, name: str, default: str) -> str:
+        config = self.runtime.settings.data.config
+        return config.get(f"{KEY_INPUT}{self._letter}.{name}") or default
+
+    @property
+    def available(self) -> bool:
+        """An input turned off on the device has no meaningful state."""
+        return super().available and self._setting("Enable", "1") != "0"
+
     @property
     def is_on(self) -> bool | None:
-        """Return the level."""
-        return self.coordinator.data.inputs.get(self._letter)
+        """Return whether the input is triggered.
+
+        The device reports the electrical level; Option is the level that
+        triggers the input (0 low, 1 high).
+        """
+        level = self.coordinator.data.inputs.get(self._letter)
+        if level is None:
+            return None
+        return level == (self._setting("Option", "1") == "1")
 
 
 class AkuvoxOnline(LiveEntity, BinarySensorEntity):

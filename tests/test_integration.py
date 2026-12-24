@@ -305,3 +305,16 @@ def test_translations_match():
         for f in ("strings.json", "translations/en.json", "translations/it.json")
     ]
     assert keys(files[0]) == keys(files[1]) == keys(files[2])
+
+
+async def test_inputs(hass, device, entry):
+    # Triggers on low level: low is on, high is at rest; B is disabled
+    assert state(hass, "binary_sensor", "input_a").state == "on"
+    assert state(hass, "binary_sensor", "input_b").state == "unavailable"
+    device.input_a = 1
+    await refresh(hass, entry)
+    assert state(hass, "binary_sensor", "input_a").state == "off"
+    device.config[f"{P}INPUTA.Option"] = "1"
+    await entry.runtime_data.settings.async_refresh()
+    await refresh(hass, entry)
+    assert state(hass, "binary_sensor", "input_a").state == "on"

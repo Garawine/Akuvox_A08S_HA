@@ -49,7 +49,7 @@ LIVE: list[AkuvoxSensorDescription[LiveData]] = [
     AkuvoxSensorDescription(
         key="last_access",
         translation_key="last_access",
-        value=lambda d: (d.last.name or "?") if d.last else None,
+        value=lambda d: d.last.name if d.last else None,
         attributes=_last,
     ),
     AkuvoxSensorDescription(

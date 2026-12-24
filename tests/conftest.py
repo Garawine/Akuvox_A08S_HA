@@ -54,6 +54,10 @@ class FakeA08S:
         ]
         self.log: list[dict[str, Any]] = []
         self.config = {
+            f"{P}INPUTA.Enable": "1",
+            f"{P}INPUTA.Option": "0",
+            f"{P}INPUTB.Enable": "0",
+            f"{P}INPUTB.Option": "0",
             f"{P}BLE.Enable": "1",
             f"{P}CARD.NFCEnable": "2",
             f"{P}PASSWORD.KeypadEnable": "1",
