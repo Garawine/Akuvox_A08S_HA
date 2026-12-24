@@ -1,0 +1,463 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect the A08S",
+        "description": "On the A08S turn on the HTTP API and put Home Assistant's address in the allowlist.",
+        "data": {
+          "host": "Address",
+          "ssl": "Use HTTPS",
+          "verify_ssl": "Verify the certificate",
+          "auth": "Authentication",
+          "username": "API user name",
+          "password": "API password"
+        },
+        "data_description": {
+          "host": "IP or name of the A08S",
+          "verify_ssl": "Turn off if the A08S uses its factory certificate, which cannot be verified"
+        }
+      },
+      "reconfigure": {
+        "title": "Connect the A08S",
+        "description": "On the A08S turn on the HTTP API and put Home Assistant's address in the allowlist.",
+        "data": {
+          "host": "Address",
+          "ssl": "Use HTTPS",
+          "verify_ssl": "Verify the certificate",
+          "auth": "Authentication",
+          "username": "API user name",
+          "password": "API password"
+        },
+        "data_description": {
+          "host": "IP or name of the A08S",
+          "verify_ssl": "Turn off if the A08S uses its factory certificate, which cannot be verified"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The A08S does not answer. Check address, HTTPS and certificate.",
+      "refused": "The A08S answers but refuses: HTTP API off, allowlist or credentials wrong."
+    },
+    "abort": {
+      "already_configured": "This A08S is already configured",
+      "reconfigure_successful": "Configuration updated",
+      "reauth_successful": "Credentials updated",
+      "wrong_device": "A different device answers at this address"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "push": "Instant notifications from the A08S"
+        },
+        "data_description": {
+          "push": "Writes the Action URLs on the A08S, replacing the existing ones. Leave it off if another integration uses them."
+        }
+      }
+    }
+  },
+  "selector": {
+    "auth": {
+      "options": {
+        "none": "None / allowlist",
+        "basic": "Basic",
+        "digest": "Digest"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    }
+  },
+  "entity": {
+    "lock": {
+      "relay": {
+        "name": "Door {letter}"
+      }
+    },
+    "binary_sensor": {
+      "input": {
+        "name": "Input {letter}"
+      },
+      "cloud": {
+        "name": "Cloud managed"
+      }
+    },
+    "event": {
+      "access": {
+        "name": "Access",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "granted": "Granted",
+              "denied": "Denied"
+            }
+          },
+          "method": {
+            "state": {
+              "pin": "PIN",
+              "card": "Card",
+              "nfc": "NFC",
+              "ble": "Bluetooth",
+              "qr": "QR code",
+              "license_plate": "License plate",
+              "face": "Face",
+              "other": "Other"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "last_access": {
+        "name": "Last access"
+      },
+      "last_method": {
+        "name": "Last access method",
+        "state": {
+          "pin": "PIN",
+          "card": "Card",
+          "nfc": "NFC",
+          "ble": "Bluetooth",
+          "qr": "QR code",
+          "license_plate": "License plate",
+          "face": "Face",
+          "other": "Other"
+        }
+      },
+      "last_time": {
+        "name": "Last access time"
+      },
+      "granted_today": {
+        "name": "Granted today"
+      },
+      "denied_today": {
+        "name": "Denied today"
+      },
+      "users": {
+        "name": "Users"
+      },
+      "schedules": {
+        "name": "Schedules"
+      },
+      "booted": {
+        "name": "Last boot"
+      },
+      "location": {
+        "name": "Location"
+      }
+    },
+    "switch": {
+      "keypad": {
+        "name": "Keypad"
+      },
+      "ble": {
+        "name": "Bluetooth"
+      },
+      "nfc": {
+        "name": "NFC"
+      },
+      "card_ic": {
+        "name": "IC cards 13.56 MHz"
+      },
+      "card_id": {
+        "name": "ID cards 125 kHz"
+      },
+      "qr": {
+        "name": "QR code"
+      },
+      "tamper": {
+        "name": "Tamper alarm"
+      },
+      "status_light": {
+        "name": "Status light"
+      }
+    },
+    "number": {
+      "hold_time": {
+        "name": "Opening time {letter}"
+      }
+    },
+    "text": {
+      "test_plate": {
+        "name": "Test plate"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      },
+      "simulate_plate": {
+        "name": "Simulate plate reading"
+      }
+    }
+  },
+  "exceptions": {
+    "refused": {
+      "message": "The A08S refused the request. Check that its HTTP API is on and Home Assistant's address is in the allowlist ({error})"
+    },
+    "unsupported": {
+      "message": "This firmware does not support the command ({error})"
+    },
+    "cloud_managed": {
+      "message": "Managed by the cloud or by the factory: it cannot be changed here ({error})"
+    },
+    "not_found": {
+      "message": "Not found on the A08S: {error}"
+    },
+    "command_failed": {
+      "message": "Command failed: {error}"
+    },
+    "closes_by_itself": {
+      "message": "The door closes by itself when the opening time ends"
+    },
+    "invalid_plate": {
+      "message": "Enter a plate of at least 4 characters first"
+    },
+    "choose_device": {
+      "message": "Device not found, or more than one: choose which to use"
+    },
+    "no_credential": {
+      "message": "Give at least a PIN, a card or a plate"
+    },
+    "too_many_plates": {
+      "message": "At most 5 plates per user"
+    },
+    "schedule_in_use": {
+      "message": "The schedule is assigned to a user: remove it from the user first"
+    },
+    "key_not_allowed": {
+      "message": "This setting cannot be changed from here"
+    }
+  },
+  "services": {
+    "add_user": {
+      "name": "Add user",
+      "description": "Create a user on the A08S",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name shown in the access log"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "4 to 8 digits"
+        },
+        "card": {
+          "name": "Card code",
+          "description": "Code as read by the A08S"
+        },
+        "plates": {
+          "name": "Plates",
+          "description": "Up to 5, comma separated"
+        },
+        "schedules": {
+          "name": "Schedules",
+          "description": "Codes, comma separated; 1001 = always, 1002 = never"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "update_user": {
+      "name": "Update user",
+      "description": "Change only the given fields",
+      "fields": {
+        "user_id": {
+          "name": "User ID",
+          "description": "ID shown in the user list"
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name shown in the access log"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "4 to 8 digits"
+        },
+        "card": {
+          "name": "Card code",
+          "description": "Code as read by the A08S"
+        },
+        "plates": {
+          "name": "Plates",
+          "description": "Up to 5, comma separated"
+        },
+        "schedules": {
+          "name": "Schedules",
+          "description": "Codes, comma separated; 1001 = always, 1002 = never"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Delete user",
+      "description": "Delete a local user",
+      "fields": {
+        "user_id": {
+          "name": "User ID",
+          "description": "ID shown in the user list"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "add_plate": {
+      "name": "Add plate",
+      "description": "Add a plate to a user",
+      "fields": {
+        "user_id": {
+          "name": "User ID",
+          "description": "ID shown in the user list"
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Spaces and dashes are ignored"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "remove_plate": {
+      "name": "Remove plate",
+      "description": "Remove a plate from a user",
+      "fields": {
+        "user_id": {
+          "name": "User ID",
+          "description": "ID shown in the user list"
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Spaces and dashes are ignored"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "add_schedule": {
+      "name": "Add schedule",
+      "description": "Create a daily, weekly or date-range schedule",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name shown in the access log"
+        },
+        "start": {
+          "name": "From",
+          "description": "Start time"
+        },
+        "end": {
+          "name": "To",
+          "description": "End time"
+        },
+        "days": {
+          "name": "Days",
+          "description": "Empty = every day"
+        },
+        "date_start": {
+          "name": "From date",
+          "description": "For a date range"
+        },
+        "date_end": {
+          "name": "To date",
+          "description": "For a date range"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "delete_schedule": {
+      "name": "Delete schedule",
+      "description": "Delete a schedule no user has",
+      "fields": {
+        "code": {
+          "name": "Schedule code",
+          "description": "Code shown in the schedule list"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "set_config": {
+      "name": "Set setting",
+      "description": "Change a door, reader or light setting",
+      "fields": {
+        "key": {
+          "name": "Setting",
+          "description": "Full name, e.g. Config.DoorSetting.RELAY.HoldDelayA"
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value to write"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "check_plate": {
+      "name": "Check plate",
+      "description": "Hand a plate to the A08S as a camera would: if authorised, it opens",
+      "fields": {
+        "plate": {
+          "name": "Plate",
+          "description": "Spaces and dashes are ignored"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "get_users": {
+      "name": "Get users",
+      "description": "Users, without PINs or card codes",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    },
+    "get_log": {
+      "name": "Get access log",
+      "description": "Latest entries, with the plate if any",
+      "fields": {
+        "limit": {
+          "name": "How many",
+          "description": "Maximum number of entries"
+        },
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Only needed with more than one A08S"
+        }
+      }
+    }
+  }
+}

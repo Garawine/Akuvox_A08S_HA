@@ -1,0 +1,125 @@
+{
+  "entity": {
+    "event": {
+      "access": {
+        "default": "mdi:door-open"
+      }
+    },
+    "binary_sensor": {
+      "input": {
+        "default": "mdi:electric-switch"
+      },
+      "cloud": {
+        "default": "mdi:cloud"
+      }
+    },
+    "sensor": {
+      "last_access": {
+        "default": "mdi:account-clock"
+      },
+      "last_method": {
+        "default": "mdi:key-wireless"
+      },
+      "last_time": {
+        "default": "mdi:clock-outline"
+      },
+      "granted_today": {
+        "default": "mdi:account-check"
+      },
+      "denied_today": {
+        "default": "mdi:account-cancel"
+      },
+      "users": {
+        "default": "mdi:account-group"
+      },
+      "schedules": {
+        "default": "mdi:calendar-clock"
+      },
+      "booted": {
+        "default": "mdi:restart"
+      },
+      "location": {
+        "default": "mdi:map-marker"
+      }
+    },
+    "switch": {
+      "keypad": {
+        "default": "mdi:dialpad"
+      },
+      "ble": {
+        "default": "mdi:bluetooth"
+      },
+      "nfc": {
+        "default": "mdi:nfc"
+      },
+      "card_ic": {
+        "default": "mdi:card-account-details"
+      },
+      "card_id": {
+        "default": "mdi:card-account-details-outline"
+      },
+      "qr": {
+        "default": "mdi:qrcode"
+      },
+      "tamper": {
+        "default": "mdi:shield-alert"
+      },
+      "status_light": {
+        "default": "mdi:led-on"
+      }
+    },
+    "number": {
+      "hold_time": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "text": {
+      "test_plate": {
+        "default": "mdi:car"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      },
+      "simulate_plate": {
+        "default": "mdi:car-search"
+      }
+    }
+  },
+  "services": {
+    "add_user": {
+      "service": "mdi:account-plus"
+    },
+    "update_user": {
+      "service": "mdi:account-edit"
+    },
+    "delete_user": {
+      "service": "mdi:account-remove"
+    },
+    "add_plate": {
+      "service": "mdi:car"
+    },
+    "remove_plate": {
+      "service": "mdi:car-off"
+    },
+    "add_schedule": {
+      "service": "mdi:calendar-plus"
+    },
+    "delete_schedule": {
+      "service": "mdi:calendar-remove"
+    },
+    "set_config": {
+      "service": "mdi:cog"
+    },
+    "check_plate": {
+      "service": "mdi:car-search"
+    },
+    "get_users": {
+      "service": "mdi:account-group"
+    },
+    "get_log": {
+      "service": "mdi:clipboard-list"
+    }
+  }
+}

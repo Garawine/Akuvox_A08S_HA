@@ -1,0 +1,463 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Collega l'A08S",
+        "description": "Sull'A08S attiva la HTTP API e metti l'indirizzo di Home Assistant nella whitelist.",
+        "data": {
+          "host": "Indirizzo",
+          "ssl": "Usa HTTPS",
+          "verify_ssl": "Verifica il certificato",
+          "auth": "Autenticazione",
+          "username": "Nome utente API",
+          "password": "Password API"
+        },
+        "data_description": {
+          "host": "IP o nome dell'A08S",
+          "verify_ssl": "Disattivalo se l'A08S usa il certificato di fabbrica, che non è verificabile"
+        }
+      },
+      "reconfigure": {
+        "title": "Collega l'A08S",
+        "description": "Sull'A08S attiva la HTTP API e metti l'indirizzo di Home Assistant nella whitelist.",
+        "data": {
+          "host": "Indirizzo",
+          "ssl": "Usa HTTPS",
+          "verify_ssl": "Verifica il certificato",
+          "auth": "Autenticazione",
+          "username": "Nome utente API",
+          "password": "Password API"
+        },
+        "data_description": {
+          "host": "IP o nome dell'A08S",
+          "verify_ssl": "Disattivalo se l'A08S usa il certificato di fabbrica, che non è verificabile"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "L'A08S non risponde. Controlla indirizzo, HTTPS e certificato.",
+      "refused": "L'A08S risponde ma rifiuta: HTTP API spenta, whitelist o credenziali errate."
+    },
+    "abort": {
+      "already_configured": "Questo A08S è già configurato",
+      "reconfigure_successful": "Configurazione aggiornata",
+      "reauth_successful": "Accesso aggiornato",
+      "wrong_device": "A questo indirizzo risponde un dispositivo diverso"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni",
+        "data": {
+          "scan_interval": "Intervallo di lettura",
+          "push": "Notifiche immediate dall'A08S"
+        },
+        "data_description": {
+          "push": "Scrive gli Azione URL sull'A08S, sostituendo quelli presenti. Lascialo spento se li usa un'altra integrazione."
+        }
+      }
+    }
+  },
+  "selector": {
+    "auth": {
+      "options": {
+        "none": "Nessuna / whitelist",
+        "basic": "Basic",
+        "digest": "Digest"
+      }
+    },
+    "days": {
+      "options": {
+        "mon": "Lunedì",
+        "tue": "Martedì",
+        "wed": "Mercoledì",
+        "thu": "Giovedì",
+        "fri": "Venerdì",
+        "sat": "Sabato",
+        "sun": "Domenica"
+      }
+    }
+  },
+  "entity": {
+    "lock": {
+      "relay": {
+        "name": "Porta {letter}"
+      }
+    },
+    "binary_sensor": {
+      "input": {
+        "name": "Ingresso {letter}"
+      },
+      "cloud": {
+        "name": "Gestito dal cloud"
+      }
+    },
+    "event": {
+      "access": {
+        "name": "Accesso",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "granted": "Consentito",
+              "denied": "Rifiutato"
+            }
+          },
+          "method": {
+            "state": {
+              "pin": "PIN",
+              "card": "Tessera",
+              "nfc": "NFC",
+              "ble": "Bluetooth",
+              "qr": "QR code",
+              "license_plate": "Targa",
+              "face": "Volto",
+              "other": "Altro"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "last_access": {
+        "name": "Ultimo accesso"
+      },
+      "last_method": {
+        "name": "Metodo ultimo accesso",
+        "state": {
+          "pin": "PIN",
+          "card": "Tessera",
+          "nfc": "NFC",
+          "ble": "Bluetooth",
+          "qr": "QR code",
+          "license_plate": "Targa",
+          "face": "Volto",
+          "other": "Altro"
+        }
+      },
+      "last_time": {
+        "name": "Orario ultimo accesso"
+      },
+      "granted_today": {
+        "name": "Accessi oggi"
+      },
+      "denied_today": {
+        "name": "Rifiutati oggi"
+      },
+      "users": {
+        "name": "Utenti"
+      },
+      "schedules": {
+        "name": "Fasce orarie"
+      },
+      "booted": {
+        "name": "Ultimo avvio"
+      },
+      "location": {
+        "name": "Posizione"
+      }
+    },
+    "switch": {
+      "keypad": {
+        "name": "Tastierino"
+      },
+      "ble": {
+        "name": "Bluetooth"
+      },
+      "nfc": {
+        "name": "NFC"
+      },
+      "card_ic": {
+        "name": "Tessere IC 13,56 MHz"
+      },
+      "card_id": {
+        "name": "Tessere ID 125 kHz"
+      },
+      "qr": {
+        "name": "QR code"
+      },
+      "tamper": {
+        "name": "Allarme antimanomissione"
+      },
+      "status_light": {
+        "name": "Luce di stato"
+      }
+    },
+    "number": {
+      "hold_time": {
+        "name": "Tempo di apertura {letter}"
+      }
+    },
+    "text": {
+      "test_plate": {
+        "name": "Targa di prova"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Aggiorna"
+      },
+      "simulate_plate": {
+        "name": "Simula lettura targa"
+      }
+    }
+  },
+  "exceptions": {
+    "refused": {
+      "message": "L'A08S ha rifiutato la richiesta. Controlla che la HTTP API sia attiva e che l'indirizzo di Home Assistant sia nella whitelist ({error})"
+    },
+    "unsupported": {
+      "message": "Questo firmware non supporta il comando ({error})"
+    },
+    "cloud_managed": {
+      "message": "Elemento gestito dal cloud o di fabbrica: non si può modificare da qui ({error})"
+    },
+    "not_found": {
+      "message": "Non trovato sull'A08S: {error}"
+    },
+    "command_failed": {
+      "message": "Comando non riuscito: {error}"
+    },
+    "closes_by_itself": {
+      "message": "La porta si richiude da sola allo scadere del tempo di apertura"
+    },
+    "invalid_plate": {
+      "message": "Scrivi prima una targa di almeno 4 caratteri"
+    },
+    "choose_device": {
+      "message": "Dispositivo non trovato, oppure ce n'è più di uno: indica quale usare"
+    },
+    "no_credential": {
+      "message": "Indica almeno un PIN, una tessera o una targa"
+    },
+    "too_many_plates": {
+      "message": "Massimo 5 targhe per utente"
+    },
+    "schedule_in_use": {
+      "message": "La fascia è assegnata a un utente: toglila prima dall'utente"
+    },
+    "key_not_allowed": {
+      "message": "Questa impostazione non si può modificare da qui"
+    }
+  },
+  "services": {
+    "add_user": {
+      "name": "Aggiungi utente",
+      "description": "Crea un utente sull'A08S",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Nome mostrato nel registro accessi"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Da 4 a 8 cifre"
+        },
+        "card": {
+          "name": "Codice tessera",
+          "description": "Codice letto dall'A08S"
+        },
+        "plates": {
+          "name": "Targhe",
+          "description": "Fino a 5, separate da virgola"
+        },
+        "schedules": {
+          "name": "Fasce orarie",
+          "description": "Codici separati da virgola; 1001 = sempre, 1002 = mai"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "update_user": {
+      "name": "Modifica utente",
+      "description": "Cambia solo i campi compilati",
+      "fields": {
+        "user_id": {
+          "name": "ID utente",
+          "description": "ID mostrato nell'elenco utenti"
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome mostrato nel registro accessi"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Da 4 a 8 cifre"
+        },
+        "card": {
+          "name": "Codice tessera",
+          "description": "Codice letto dall'A08S"
+        },
+        "plates": {
+          "name": "Targhe",
+          "description": "Fino a 5, separate da virgola"
+        },
+        "schedules": {
+          "name": "Fasce orarie",
+          "description": "Codici separati da virgola; 1001 = sempre, 1002 = mai"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Elimina utente",
+      "description": "Elimina un utente locale",
+      "fields": {
+        "user_id": {
+          "name": "ID utente",
+          "description": "ID mostrato nell'elenco utenti"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "add_plate": {
+      "name": "Aggiungi targa",
+      "description": "Aggiunge una targa a un utente",
+      "fields": {
+        "user_id": {
+          "name": "ID utente",
+          "description": "ID mostrato nell'elenco utenti"
+        },
+        "plate": {
+          "name": "Targa",
+          "description": "Spazi e trattini vengono ignorati"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "remove_plate": {
+      "name": "Togli targa",
+      "description": "Toglie una targa a un utente",
+      "fields": {
+        "user_id": {
+          "name": "ID utente",
+          "description": "ID mostrato nell'elenco utenti"
+        },
+        "plate": {
+          "name": "Targa",
+          "description": "Spazi e trattini vengono ignorati"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "add_schedule": {
+      "name": "Aggiungi fascia oraria",
+      "description": "Crea una fascia giornaliera, settimanale o a periodo",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Nome mostrato nel registro accessi"
+        },
+        "start": {
+          "name": "Dalle",
+          "description": "Ora di inizio"
+        },
+        "end": {
+          "name": "Alle",
+          "description": "Ora di fine"
+        },
+        "days": {
+          "name": "Giorni",
+          "description": "Vuoto = tutti i giorni"
+        },
+        "date_start": {
+          "name": "Dal giorno",
+          "description": "Per una fascia a periodo"
+        },
+        "date_end": {
+          "name": "Al giorno",
+          "description": "Per una fascia a periodo"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "delete_schedule": {
+      "name": "Elimina fascia oraria",
+      "description": "Elimina una fascia non usata da nessun utente",
+      "fields": {
+        "code": {
+          "name": "Codice fascia",
+          "description": "Codice mostrato nell'elenco fasce"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "set_config": {
+      "name": "Scrivi impostazione",
+      "description": "Cambia un'impostazione di porte, lettori o luci",
+      "fields": {
+        "key": {
+          "name": "Impostazione",
+          "description": "Nome completo, ad esempio Config.DoorSetting.RELAY.HoldDelayA"
+        },
+        "value": {
+          "name": "Valore",
+          "description": "Valore da scrivere"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "check_plate": {
+      "name": "Verifica targa",
+      "description": "Passa una targa all'A08S come farebbe una telecamera: se è autorizzata, apre",
+      "fields": {
+        "plate": {
+          "name": "Targa",
+          "description": "Spazi e trattini vengono ignorati"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "get_users": {
+      "name": "Elenco utenti",
+      "description": "Utenti, senza PIN né codici tessera",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    },
+    "get_log": {
+      "name": "Registro accessi",
+      "description": "Ultimi accessi, con eventuale targa",
+      "fields": {
+        "limit": {
+          "name": "Quanti",
+          "description": "Numero massimo di accessi"
+        },
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Serve solo se hai più di un A08S"
+        }
+      }
+    }
+  }
+}
