@@ -61,6 +61,7 @@ Di norma l'integrazione legge l'A08S ogni 3 secondi. Dalle opzioni si possono at
 - Le targhe si aggiungono ma non si tolgono via API: per toglierne una serve la pagina web dell'A08S (oppure eliminare l'utente).
 - L'A08S non elenca le targhe aggiunte via API. L'integrazione ricorda quelle che ha aggiunto lei; se poi ne togli una dalla pagina web, qui resta visibile finché esiste l'utente.
 - L'associazione Bluetooth/NFC del telefono si fa dall'app Akuvox.
+- Gli ingressi A e B mostrano il livello elettrico letto dall'A08S: il significato di "acceso" dipende dal collegamento.
 - L'allarme antimanomissione arriva solo con le notifiche immediate, come evento `akuvox_a08s_tamper`.
 - Provata su A08S con firmware 108.30.11.61.
 
