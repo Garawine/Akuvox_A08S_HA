@@ -178,6 +178,8 @@ async def test_schedules(hass, device, entry):
         start="08:00",
         end="17:30",
         days=["mon", "sun"],
+        date_start="",
+        date_end="",
     )
     item = device.calls[-1][1]["data"]["item"][0]
     assert (item["Type"], item["Week"], item["Mon"], item["Tue"]) == (

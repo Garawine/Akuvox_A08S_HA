@@ -186,15 +186,15 @@ class LiveCoordinator(DataUpdateCoordinator[LiveData]):
     def _announce(self, access: Access) -> None:
         data = access_attributes(access)
         async_dispatcher_send(self.hass, self.signal, access)
-        device = dr.async_get(self.hass).async_get_device(
-            identifiers={(DOMAIN, str(self.config_entry.unique_id))}
+        devices = dr.async_entries_for_config_entry(
+            dr.async_get(self.hass), self.config_entry.entry_id
         )
         self.hass.bus.async_fire(
             EVENT_ACCESS,
             {
                 **data,
                 "when": data["when"].isoformat(),
-                "device_id": device.id if device else None,
+                "device_id": devices[0].id if devices else None,
             },
         )
 
